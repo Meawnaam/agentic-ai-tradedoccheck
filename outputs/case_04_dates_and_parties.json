@@ -1,0 +1,320 @@
+{
+  "case_id": "case_04_dates_and_parties",
+  "documents": [
+    {
+      "doc_type": "bill_of_lading",
+      "source": "bill_of_lading.pdf",
+      "fields": {
+        "bl_no": "BKKA260417",
+        "shipper": "Siam Seafood Export Co., Ltd.",
+        "consignee": "Oceanic Imports Inc.",
+        "vessel": "MV Andaman Star V.214",
+        "port_loading": "Laem Chabang, Thailand",
+        "port_discharge": "Los Angeles, USA",
+        "container_no": "TGHU1234567",
+        "packages": 190.0,
+        "gross_weight_kg": 2150.0,
+        "on_board_date": "2026-10-05"
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    },
+    {
+      "doc_type": "invoice",
+      "source": "commercial_invoice.pdf",
+      "fields": {
+        "invoice_no": "INV-2026-0417",
+        "date": "2026-10-12",
+        "seller": "Siam Seafood Export Co., Ltd.",
+        "buyer": "Pacific Fresh Foods Inc.",
+        "incoterm": "FOB Laem Chabang",
+        "currency": "USD",
+        "total_amount": 14600.0,
+        "items": [
+          {
+            "description": "Frozen Shrimp 16/20",
+            "hs_code": "0306.17",
+            "qty": 1000.0,
+            "unit_price": 8.5,
+            "amount": 8500.0
+          },
+          {
+            "description": "Frozen Squid Rings",
+            "hs_code": "0307.43",
+            "qty": 600.0,
+            "unit_price": 6.0,
+            "amount": 3600.0
+          },
+          {
+            "description": "Canned Tuna in Oil",
+            "hs_code": "1604.14",
+            "qty": 2000.0,
+            "unit_price": 1.25,
+            "amount": 2500.0
+          }
+        ]
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    },
+    {
+      "doc_type": "packing_list",
+      "source": "packing_list.pdf",
+      "fields": {
+        "pl_no": "PL-2026-0417",
+        "date": "2026-10-13",
+        "invoice_ref": "INV-2026-0417",
+        "total_packages": 200.0,
+        "gross_weight_kg": 2150.0,
+        "net_weight_kg": 2200.0,
+        "items": [
+          {
+            "description": "Frozen Shrimp 16/20",
+            "qty": 1000.0,
+            "packages": 100.0,
+            "net_kg": 1000.0,
+            "gross_kg": 1090.0
+          },
+          {
+            "description": "Frozen Squid Rings",
+            "qty": 600.0,
+            "packages": 60.0,
+            "net_kg": 600.0,
+            "gross_kg": 650.0
+          },
+          {
+            "description": "Canned Tuna in Oil",
+            "qty": 2000.0,
+            "packages": 40.0,
+            "net_kg": 360.0,
+            "gross_kg": 410.0
+          }
+        ]
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    }
+  ],
+  "findings": [
+    {
+      "code": "NW_GT_GW",
+      "severity": "HIGH",
+      "message": "Packing list: net weight is greater than gross weight",
+      "documents": [
+        "packing_list"
+      ],
+      "expected": "<= 2150.0",
+      "actual": 2200.0,
+      "suggestion": "Impossible weights; ask the shipper to correct the packing list."
+    },
+    {
+      "code": "PARTY_CONSIGNEE",
+      "severity": "HIGH",
+      "message": "Buyer vs consignee: names differ (similarity 35%)",
+      "documents": [
+        "invoice",
+        "bill_of_lading"
+      ],
+      "expected": "Pacific Fresh Foods Inc.",
+      "actual": "Oceanic Imports Inc.",
+      "suggestion": "Different party. Do not release documents until clarified."
+    },
+    {
+      "code": "PKG_MISMATCH",
+      "severity": "HIGH",
+      "message": "Number of packages differs between packing list and B/L",
+      "documents": [
+        "packing_list",
+        "bill_of_lading"
+      ],
+      "expected": 200.0,
+      "actual": 190.0,
+      "suggestion": "Recount cartons at the port; a mismatch can block customs clearance."
+    },
+    {
+      "code": "DATE_ORDER",
+      "severity": "MEDIUM",
+      "message": "Goods shipped on board before the invoice date",
+      "documents": [
+        "invoice",
+        "bill_of_lading"
+      ],
+      "expected": ">= 2026-10-12",
+      "actual": "2026-10-05",
+      "suggestion": "Check dates for typos; late-issued invoices can be a compliance flag."
+    }
+  ],
+  "decision": "HOLD",
+  "summary": "การตรวจสอบเอกสารการขนส่งพบปัญหาสำคัญ 4 ประการ ได้แก่ น้ำหนักสุทธิใน Packing List มากกว่าน้ำหนักรวม, จำนวนหีบห่อระหว่าง Packing List (200 หีบ) และ B/L (190 หีบ) ไม่ตรงกัน, ชื่อ Consignee ใน B/L (Oceanic Imports Inc.) ไม่ตรงกับ Buyer ใน Invoice (Pacific Fresh Foods Inc.) และวันที่ส่งสินค้าลงเรือก่อนวันที่ออก Invoice เอกสารจึงอยู่ในสถานะ HOLD เพื่อรอให้ผู้ส่งสินค้าแก้ไขให้ถูกต้องครบถ้วน",
+  "trace": [
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "bill_of_lading.pdf: 323 chars, 0 table(s)"
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "commercial_invoice.pdf: 409 chars, 1 table(s)"
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "packing_list.pdf: 362 chars, 1 table(s)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "bill_of_lading.pdf -> bill_of_lading (rules)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "commercial_invoice.pdf -> invoice (rules)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "packing_list.pdf -> packing_list (rules)"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "bill_of_lading.pdf: 10 fields, missing=none"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "commercial_invoice.pdf: 8 fields, missing=none"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "packing_list.pdf: 7 fields, missing=none"
+    },
+    {
+      "agent": "ValidatorAgent",
+      "action": "validate",
+      "detail": "4 finding(s): DATE_ORDER, NW_GT_GW, PARTY_CONSIGNEE, PKG_MISMATCH"
+    },
+    {
+      "agent": "ReporterAgent",
+      "action": "decide",
+      "detail": "HOLD"
+    },
+    {
+      "agent": "InvestigatorAgent",
+      "action": "investigate",
+      "detail": "llm (gemini:gemini-3.5-flash-lite): 9 tool call(s) -> list_findings > compare_quantities > compare_parties > check_dates > list_documents > get_document > get_document > get_document > submit_report"
+    },
+    {
+      "agent": "ReporterAgent",
+      "action": "report",
+      "detail": "summary written"
+    }
+  ],
+  "investigation": {
+    "mode": "llm (gemini:gemini-3.5-flash-lite)",
+    "steps": [
+      {
+        "type": "tool",
+        "tool": "list_findings",
+        "args": {},
+        "result": "[{\"code\": \"NW_GT_GW\", \"severity\": \"HIGH\", \"message\": \"Packing list: net weight is greater than gross weight\", \"documents\": [\"packing_list\"], \"expected\": \"<= 2150.0\", \"actual\": 2200.0, \"suggestion\": \"Impossible weights; ask the shipper to correct the packing list.\", \"index\": 0}, {\"code\": \"PARTY_CONSIGNEE\", \"severity\": \"HIGH\", \"message\": \"Buyer vs consignee: names differ (similarity 35%)\", \"documents\": [\"invoice\", \"bill_of_lading\"], \"expected\": \"Pacific Fresh Foods Inc.\", \"actual\": \"Oceanic Imports Inc.\", \"suggestion\": \"Different party. Do not release documents until clarified.\", \"index\": 1}, {\" ..."
+      },
+      {
+        "type": "tool",
+        "tool": "compare_quantities",
+        "args": {},
+        "result": "{\"packing_list\": {\"total_packages\": 200.0, \"gross_weight_kg\": 2150.0, \"net_weight_kg\": 2200.0, \"sum_item_packages\": 200.0, \"sum_item_gross_kg\": 2150.0, \"sum_item_net_kg\": 1960.0}, \"bill_of_lading\": {\"packages\": 190.0, \"gross_weight_kg\": 2150.0}, \"gross_weight_diff_kg\": 0.0, \"gross_weight_diff_pct\": 0.0}"
+      },
+      {
+        "type": "tool",
+        "tool": "compare_parties",
+        "args": {},
+        "result": "{\"seller_vs_shipper\": {\"invoice\": \"Siam Seafood Export Co., Ltd.\", \"bill_of_lading\": \"Siam Seafood Export Co., Ltd.\", \"similarity\": 1.0}, \"buyer_vs_consignee\": {\"invoice\": \"Pacific Fresh Foods Inc.\", \"bill_of_lading\": \"Oceanic Imports Inc.\", \"similarity\": 0.353}}"
+      },
+      {
+        "type": "tool",
+        "tool": "check_dates",
+        "args": {},
+        "result": "{\"invoice_date\": \"2026-10-12\", \"packing_list_date\": \"2026-10-13\", \"on_board_date\": \"2026-10-05\", \"chronological\": false}"
+      },
+      {
+        "type": "tool",
+        "tool": "list_documents",
+        "args": {},
+        "result": "{\"present\": [{\"doc_type\": \"bill_of_lading\", \"file\": \"bill_of_lading.pdf\", \"extraction\": \"rules\", \"unreadable_fields\": []}, {\"doc_type\": \"invoice\", \"file\": \"commercial_invoice.pdf\", \"extraction\": \"rules\", \"unreadable_fields\": []}, {\"doc_type\": \"packing_list\", \"file\": \"packing_list.pdf\", \"extraction\": \"rules\", \"unreadable_fields\": []}], \"absent\": []}"
+      },
+      {
+        "type": "tool",
+        "tool": "get_document",
+        "args": {
+          "doc_type": "invoice"
+        },
+        "result": "{\"invoice_no\": \"INV-2026-0417\", \"date\": \"2026-10-12\", \"seller\": \"Siam Seafood Export Co., Ltd.\", \"buyer\": \"Pacific Fresh Foods Inc.\", \"incoterm\": \"FOB Laem Chabang\", \"currency\": \"USD\", \"total_amount\": 14600.0, \"items\": [{\"description\": \"Frozen Shrimp 16/20\", \"hs_code\": \"0306.17\", \"qty\": 1000.0, \"unit_price\": 8.5, \"amount\": 8500.0}, {\"description\": \"Frozen Squid Rings\", \"hs_code\": \"0307.43\", \"qty\": 600.0, \"unit_price\": 6.0, \"amount\": 3600.0}, {\"description\": \"Canned Tuna in Oil\", \"hs_code\": \"1604.14\", \"qty\": 2000.0, \"unit_price\": 1.25, \"amount\": 2500.0}]}"
+      },
+      {
+        "type": "tool",
+        "tool": "get_document",
+        "args": {
+          "doc_type": "packing_list"
+        },
+        "result": "{\"pl_no\": \"PL-2026-0417\", \"date\": \"2026-10-13\", \"invoice_ref\": \"INV-2026-0417\", \"total_packages\": 200.0, \"gross_weight_kg\": 2150.0, \"net_weight_kg\": 2200.0, \"items\": [{\"description\": \"Frozen Shrimp 16/20\", \"qty\": 1000.0, \"packages\": 100.0, \"net_kg\": 1000.0, \"gross_kg\": 1090.0}, {\"description\": \"Frozen Squid Rings\", \"qty\": 600.0, \"packages\": 60.0, \"net_kg\": 600.0, \"gross_kg\": 650.0}, {\"description\": \"Canned Tuna in Oil\", \"qty\": 2000.0, \"packages\": 40.0, \"net_kg\": 360.0, \"gross_kg\": 410.0}]}"
+      },
+      {
+        "type": "tool",
+        "tool": "get_document",
+        "args": {
+          "doc_type": "bill_of_lading"
+        },
+        "result": "{\"bl_no\": \"BKKA260417\", \"shipper\": \"Siam Seafood Export Co., Ltd.\", \"consignee\": \"Oceanic Imports Inc.\", \"vessel\": \"MV Andaman Star V.214\", \"port_loading\": \"Laem Chabang, Thailand\", \"port_discharge\": \"Los Angeles, USA\", \"container_no\": \"TGHU1234567\", \"packages\": 190.0, \"gross_weight_kg\": 2150.0, \"on_board_date\": \"2026-10-05\"}"
+      },
+      {
+        "type": "tool",
+        "tool": "submit_report",
+        "args": {
+          "actions": [
+            "ประสานงานกับ Shipper เพื่อแก้ไข Packing List ให้ถูกต้อง (แก้ไข Net Weight รวมเป็น 1960 กิโลกรัม และจำนวนหีบห่อให้ตรงกับ B/L หรือแก้ไข B/L ให้ถูกต้อง)",
+            "ตรวจสอบและยืนยันชื่อ Buyer/Consignee ที่ถูกต้องระหว่าง Commercial Invoice (Pacific Fresh Foods Inc.) และ B/L (Oceanic Imports Inc.) เพื่อป้องกันปัญหาการรับสินค้าที่ปลายทาง",
+            "ขอให้ผู้ขายแก้ไขวันที่ใน Commercial Invoice หรือ B/L ให้ถูกต้องตามลำดับเวลา (วันที่ส่งสินค้าบนเรือต้องไม่ก่อนวันที่ออก Invoice)"
+          ],
+          "email_to_shipper": "Dear Siam Seafood Export Co., Ltd.,\n\nWe have reviewed the shipping documents for shipment INV-2026-0417 and found several critical discrepancies that require your immediate correction:\n\n1. Packing List Weights: The net weight (2,200 kg) is currently listed as greater than the gross weight (2,150 kg). The sum of item net weights is 1,960 kg. Please correct the net weight figures.\n2. Package Count Mismatch: The Packing List states 200 packages, whereas the Bill of Lading shows 190 packages. Please reconcile this count and issue a corrected document.\n3. Consignee Name Mismatch: The Invoice is issued to \"Pacific Fresh Foods Inc.\", while the Bill of Lading shows \"Oceanic Imports Inc.\". Please confirm the correct buyer/consignee name.\n4. Date Discrepancy: The Bill of Lading shows goods shipped on board on 2026-10-05, prior to the Commercial Invoice date of 2026-10-12. Please adjust the dates to reflect the correct chronological order.\n\nPlease provide the revised documents urgently to avoid customs clearance delays.\n\nBest regards,\nDocumentation Team",
+          "summary": "การตรวจสอบเอกสารการขนส่งพบปัญหาสำคัญ 4 ประการ ได้แก่ น้ำหนักสุทธิใน Packing List มากกว่าน้ำหนักรวม, จำนวนหีบห่อระหว่าง Packing List (200 หีบ) และ B/L (190 หีบ) ไม่ตรงกัน, ชื่อ Consignee ใน B/L (Oceanic Imports Inc.) ไม่ตรงกับ Buyer ใน Invoice (Pacific Fresh Foods Inc.) และวันที่ส่งสินค้าลงเรือก่อนวันที่ออก Invoice เอกสารจึงอยู่ในสถานะ HOLD เพื่อรอให้ผู้ส่งสินค้าแก้ไขให้ถูกต้องครบถ้วน",
+          "escalate": true,
+          "root_causes": [
+            "Packing List มีข้อผิดพลาดในการคำนวณและระบุข้อมูลน้ำหนักสุทธิ (Net Weight 2,200 กก. มากกว่า Gross Weight 2,150 กก.) และจำนวนหีบห่อ (200 หีบ) ไม่ตรงกับ Bill of Lading (190 หีบ)",
+            "ความไม่สอดคล้องกันของชื่อผู้ซื้อระหว่าง Commercial Invoice (Pacific Fresh Foods Inc.) และผู้รับสินค้าบน Bill of Lading (Oceanic Imports Inc.)",
+            "ความผิดพลาดทางวันที่ โดยวันที่ลงเรือ (On Board Date: 2026-10-05) เกิดขึ้นก่อนวันที่ออก Commercial Invoice (2026-10-12)"
+          ]
+        },
+        "result": "{\"status\": \"report received\"}"
+      }
+    ],
+    "summary": "การตรวจสอบเอกสารการขนส่งพบปัญหาสำคัญ 4 ประการ ได้แก่ น้ำหนักสุทธิใน Packing List มากกว่าน้ำหนักรวม, จำนวนหีบห่อระหว่าง Packing List (200 หีบ) และ B/L (190 หีบ) ไม่ตรงกัน, ชื่อ Consignee ใน B/L (Oceanic Imports Inc.) ไม่ตรงกับ Buyer ใน Invoice (Pacific Fresh Foods Inc.) และวันที่ส่งสินค้าลงเรือก่อนวันที่ออก Invoice เอกสารจึงอยู่ในสถานะ HOLD เพื่อรอให้ผู้ส่งสินค้าแก้ไขให้ถูกต้องครบถ้วน",
+    "root_causes": [
+      "Packing List มีข้อผิดพลาดในการคำนวณและระบุข้อมูลน้ำหนักสุทธิ (Net Weight 2,200 กก. มากกว่า Gross Weight 2,150 กก.) และจำนวนหีบห่อ (200 หีบ) ไม่ตรงกับ Bill of Lading (190 หีบ)",
+      "ความไม่สอดคล้องกันของชื่อผู้ซื้อระหว่าง Commercial Invoice (Pacific Fresh Foods Inc.) และผู้รับสินค้าบน Bill of Lading (Oceanic Imports Inc.)",
+      "ความผิดพลาดทางวันที่ โดยวันที่ลงเรือ (On Board Date: 2026-10-05) เกิดขึ้นก่อนวันที่ออก Commercial Invoice (2026-10-12)"
+    ],
+    "actions": [
+      "ประสานงานกับ Shipper เพื่อแก้ไข Packing List ให้ถูกต้อง (แก้ไข Net Weight รวมเป็น 1960 กิโลกรัม และจำนวนหีบห่อให้ตรงกับ B/L หรือแก้ไข B/L ให้ถูกต้อง)",
+      "ตรวจสอบและยืนยันชื่อ Buyer/Consignee ที่ถูกต้องระหว่าง Commercial Invoice (Pacific Fresh Foods Inc.) และ B/L (Oceanic Imports Inc.) เพื่อป้องกันปัญหาการรับสินค้าที่ปลายทาง",
+      "ขอให้ผู้ขายแก้ไขวันที่ใน Commercial Invoice หรือ B/L ให้ถูกต้องตามลำดับเวลา (วันที่ส่งสินค้าบนเรือต้องไม่ก่อนวันที่ออก Invoice)"
+    ],
+    "email_to_shipper": "Dear Siam Seafood Export Co., Ltd.,\n\nWe have reviewed the shipping documents for shipment INV-2026-0417 and found several critical discrepancies that require your immediate correction:\n\n1. Packing List Weights: The net weight (2,200 kg) is currently listed as greater than the gross weight (2,150 kg). The sum of item net weights is 1,960 kg. Please correct the net weight figures.\n2. Package Count Mismatch: The Packing List states 200 packages, whereas the Bill of Lading shows 190 packages. Please reconcile this count and issue a corrected document.\n3. Consignee Name Mismatch: The Invoice is issued to \"Pacific Fresh Foods Inc.\", while the Bill of Lading shows \"Oceanic Imports Inc.\". Please confirm the correct buyer/consignee name.\n4. Date Discrepancy: The Bill of Lading shows goods shipped on board on 2026-10-05, prior to the Commercial Invoice date of 2026-10-12. Please adjust the dates to reflect the correct chronological order.\n\nPlease provide the revised documents urgently to avoid customs clearance delays.\n\nBest regards,\nDocumentation Team",
+    "escalate": true,
+    "ungrounded_numbers": []
+  },
+  "path": [
+    "ingest",
+    "classify",
+    "extract",
+    "validate",
+    "decide",
+    "investigate",
+    "report"
+  ],
+  "engine": "langgraph",
+  "llm": "gemini:gemini-3.5-flash-lite"
+}

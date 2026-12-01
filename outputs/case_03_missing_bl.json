@@ -1,0 +1,235 @@
+{
+  "case_id": "case_03_missing_bl",
+  "documents": [
+    {
+      "doc_type": "invoice",
+      "source": "commercial_invoice.pdf",
+      "fields": {
+        "invoice_no": "INV-2026-0417",
+        "date": "2026-10-12",
+        "seller": "Siam Seafood Export Co., Ltd.",
+        "buyer": "Pacific Fresh Foods Inc.",
+        "incoterm": "FOB Laem Chabang",
+        "currency": "USD",
+        "total_amount": 14600.0,
+        "items": [
+          {
+            "description": "Frozen Shrimp 16/20",
+            "hs_code": "0306.1",
+            "qty": 1000.0,
+            "unit_price": 8.5,
+            "amount": 8500.0
+          },
+          {
+            "description": "Frozen Squid Rings",
+            "hs_code": "0307.43",
+            "qty": 600.0,
+            "unit_price": 6.0,
+            "amount": 3600.0
+          },
+          {
+            "description": "Canned Tuna in Oil",
+            "hs_code": "1604.14",
+            "qty": 2000.0,
+            "unit_price": 1.25,
+            "amount": 2500.0
+          }
+        ]
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    },
+    {
+      "doc_type": "packing_list",
+      "source": "packing_list.pdf",
+      "fields": {
+        "pl_no": "PL-2026-0417",
+        "date": "2026-10-13",
+        "invoice_ref": "INV-2026-0999",
+        "total_packages": 200.0,
+        "gross_weight_kg": 2150.0,
+        "net_weight_kg": 1960.0,
+        "items": [
+          {
+            "description": "Frozen Shrimp 16/20",
+            "qty": 1000.0,
+            "packages": 100.0,
+            "net_kg": 1000.0,
+            "gross_kg": 1090.0
+          },
+          {
+            "description": "Frozen Squid Rings",
+            "qty": 600.0,
+            "packages": 60.0,
+            "net_kg": 600.0,
+            "gross_kg": 650.0
+          },
+          {
+            "description": "Canned Tuna in Oil",
+            "qty": 2000.0,
+            "packages": 40.0,
+            "net_kg": 360.0,
+            "gross_kg": 410.0
+          }
+        ]
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    }
+  ],
+  "findings": [
+    {
+      "code": "MISSING_DOC",
+      "severity": "HIGH",
+      "message": "Required document missing: bill_of_lading",
+      "documents": [
+        "bill_of_lading"
+      ],
+      "expected": null,
+      "actual": null,
+      "suggestion": "Request the bill of lading from the shipper/forwarder."
+    },
+    {
+      "code": "INVREF_MISMATCH",
+      "severity": "HIGH",
+      "message": "Packing list references a different invoice number",
+      "documents": [
+        "invoice",
+        "packing_list"
+      ],
+      "expected": "INV-2026-0417",
+      "actual": "INV-2026-0999",
+      "suggestion": "Verify the packing list belongs to this shipment."
+    },
+    {
+      "code": "HS_INVALID",
+      "severity": "MEDIUM",
+      "message": "Invoice line 1: HS code '0306.1' has 5 digits (expected 6, 8 or 10)",
+      "documents": [
+        "invoice"
+      ],
+      "expected": null,
+      "actual": "0306.1",
+      "suggestion": "Confirm the correct HS classification before customs filing."
+    }
+  ],
+  "decision": "HOLD",
+  "summary": "This shipment is currently on HOLD due to multiple compliance issues. Key findings include a missing bill of lading, a packing list invoice number mismatch (expected INV-2026-0417, actual INV-2026-0999), and an invalid 5-digit HS code on invoice line 1.",
+  "trace": [
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "commercial_invoice.pdf: 408 chars, 1 table(s)"
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "packing_list.pdf: 362 chars, 1 table(s)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "commercial_invoice.pdf -> invoice (rules)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "packing_list.pdf -> packing_list (rules)"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "commercial_invoice.pdf: 8 fields, missing=none"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "packing_list.pdf: 7 fields, missing=none"
+    },
+    {
+      "agent": "ValidatorAgent",
+      "action": "validate",
+      "detail": "3 finding(s): HS_INVALID, INVREF_MISMATCH, MISSING_DOC"
+    },
+    {
+      "agent": "ReporterAgent",
+      "action": "decide",
+      "detail": "HOLD"
+    },
+    {
+      "agent": "InvestigatorAgent",
+      "action": "investigate",
+      "detail": "rules (LLM failed: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in de): 5 tool call(s) -> list_findings > list_documents > get_document > lookup_hs_code > submit_report"
+    },
+    {
+      "agent": "ReporterAgent",
+      "action": "report",
+      "detail": "summary written"
+    }
+  ],
+  "investigation": {
+    "mode": "rules (LLM failed: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in de)",
+    "steps": [
+      {
+        "type": "tool",
+        "tool": "list_findings",
+        "args": {},
+        "result": "[{\"code\": \"MISSING_DOC\", \"severity\": \"HIGH\", \"message\": \"Required document missing: bill_of_lading\", \"documents\": [\"bill_of_lading\"], \"expected\": null, \"actual\": null, \"suggestion\": \"Request the bill of lading from the shipper/forwarder.\", \"index\": 0}, {\"code\": \"INVREF_MISMATCH\", \"severity\": \"HIGH\", \"message\": \"Packing list references a different invoice number\", \"documents\": [\"invoice\", \"packing_list\"], \"expected\": \"INV-2026-0417\", \"actual\": \"INV-2026-0999\", \"suggestion\": \"Verify the packing list belongs to this shipment.\", \"index\": 1}, {\"code\": \"HS_INVALID\", \"severity\": \"MEDIUM\", \"message\":  ..."
+      },
+      {
+        "type": "tool",
+        "tool": "list_documents",
+        "args": {},
+        "result": "{\"present\": [{\"doc_type\": \"invoice\", \"file\": \"commercial_invoice.pdf\", \"extraction\": \"rules\", \"unreadable_fields\": []}, {\"doc_type\": \"packing_list\", \"file\": \"packing_list.pdf\", \"extraction\": \"rules\", \"unreadable_fields\": []}], \"absent\": [\"bill_of_lading\"]}"
+      },
+      {
+        "type": "tool",
+        "tool": "get_document",
+        "args": {
+          "doc_type": "packing_list"
+        },
+        "result": "{\"pl_no\": \"PL-2026-0417\", \"date\": \"2026-10-13\", \"invoice_ref\": \"INV-2026-0999\", \"total_packages\": 200.0, \"gross_weight_kg\": 2150.0, \"net_weight_kg\": 1960.0, \"items\": [{\"description\": \"Frozen Shrimp 16/20\", \"qty\": 1000.0, \"packages\": 100.0, \"net_kg\": 1000.0, \"gross_kg\": 1090.0}, {\"description\": \"Frozen Squid Rings\", \"qty\": 600.0, \"packages\": 60.0, \"net_kg\": 600.0, \"gross_kg\": 650.0}, {\"description\": \"Canned Tuna in Oil\", \"qty\": 2000.0, \"packages\": 40.0, \"net_kg\": 360.0, \"gross_kg\": 410.0}]}"
+      },
+      {
+        "type": "tool",
+        "tool": "lookup_hs_code",
+        "args": {
+          "code": "0306.1"
+        },
+        "result": "{\"code\": \"0306.1\", \"digits\": 5, \"valid_length\": false, \"chapter\": \"Fish and crustaceans, molluscs and other aquatic invertebrates\", \"heading\": \"Crustaceans (e.g. shrimps, prawns, crabs), live/fresh/chilled/frozen\", \"note\": \"Local reference table only; confirm with the national customs tariff.\"}"
+      },
+      {
+        "type": "tool",
+        "tool": "submit_report",
+        "args": {
+          "summary": "Decision HOLD: 3 issue(s), 2 high severity. Documents must be corrected before release."
+        },
+        "result": "{\"status\": \"report received\"}"
+      }
+    ],
+    "summary": "Decision HOLD: 3 issue(s), 2 high severity. Documents must be corrected before release.",
+    "root_causes": [
+      "The bill of lading was not received with the shipment set.",
+      "Packing list refers to invoice INV-2026-0999, not INV-2026-0417.",
+      "HS code 0306.1 has 5 digits (chapter: Fish and crustaceans, molluscs and other aquatic invertebrates)."
+    ],
+    "actions": [
+      "Forwarder: obtain the bill of lading before customs filing.",
+      "Shipper: confirm the packing list belongs to this shipment.",
+      "Officer: confirm the full HS code before the customs declaration."
+    ],
+    "email_to_shipper": "Subject: Document corrections required for your shipment\n\nDear Shipper,\n\nDuring our document check we found the following items that need your confirmation or correction:\n\n1. Please send the bill of lading for this shipment.\n2. Reissue the packing list referencing invoice INV-2026-0417.\n3. Provide the full HS code for the item coded 0306.1.\n\nPlease send the corrected documents at your earliest convenience so we can proceed with customs clearance.\n\nBest regards,\nTrade Documentation Team",
+    "escalate": true
+  },
+  "path": [
+    "ingest",
+    "classify",
+    "extract",
+    "validate",
+    "decide",
+    "investigate",
+    "report"
+  ],
+  "engine": "langgraph",
+  "llm": "gemini:gemini-3.5-flash-lite"
+}

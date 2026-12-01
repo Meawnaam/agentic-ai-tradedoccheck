@@ -1,0 +1,317 @@
+{
+  "case_id": "case_02_discrepancies",
+  "documents": [
+    {
+      "doc_type": "bill_of_lading",
+      "source": "bill_of_lading.pdf",
+      "fields": {
+        "bl_no": "BKKA260417",
+        "shipper": "Siam Sea Food Exports Ltd.",
+        "consignee": "Pacific Fresh Foods Inc.",
+        "vessel": "MV Andaman Star V.214",
+        "port_loading": "Laem Chabang, Thailand",
+        "port_discharge": "Los Angeles, USA",
+        "container_no": "TGHU1234567",
+        "packages": 200.0,
+        "gross_weight_kg": 2310.0,
+        "on_board_date": "2026-10-15"
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    },
+    {
+      "doc_type": "invoice",
+      "source": "commercial_invoice.pdf",
+      "fields": {
+        "invoice_no": "INV-2026-0417",
+        "date": "2026-10-12",
+        "seller": "Siam Seafood Export Co., Ltd.",
+        "buyer": "Pacific Fresh Foods Inc.",
+        "incoterm": "FOB Laem Chabang",
+        "currency": "USD",
+        "total_amount": 14600.0,
+        "items": [
+          {
+            "description": "Frozen Shrimp 16/20",
+            "hs_code": "0306.17",
+            "qty": 1000.0,
+            "unit_price": 8.5,
+            "amount": 8500.0
+          },
+          {
+            "description": "Frozen Squid Rings",
+            "hs_code": "0307.43",
+            "qty": 600.0,
+            "unit_price": 6.0,
+            "amount": 3600.0
+          },
+          {
+            "description": "Canned Tuna in Oil",
+            "hs_code": "1604.14",
+            "qty": 2000.0,
+            "unit_price": 1.25,
+            "amount": 2600.0
+          }
+        ]
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    },
+    {
+      "doc_type": "packing_list",
+      "source": "packing_list.pdf",
+      "fields": {
+        "pl_no": "PL-2026-0417",
+        "date": "2026-10-13",
+        "invoice_ref": "INV-2026-0417",
+        "total_packages": 200.0,
+        "gross_weight_kg": 2150.0,
+        "net_weight_kg": 1960.0,
+        "items": [
+          {
+            "description": "Frozen Shrimp 16/20",
+            "qty": 900.0,
+            "packages": 100.0,
+            "net_kg": 1000.0,
+            "gross_kg": 1090.0
+          },
+          {
+            "description": "Frozen Squid Rings",
+            "qty": 600.0,
+            "packages": 60.0,
+            "net_kg": 600.0,
+            "gross_kg": 650.0
+          },
+          {
+            "description": "Canned Tuna in Oil",
+            "qty": 2000.0,
+            "packages": 40.0,
+            "net_kg": 360.0,
+            "gross_kg": 410.0
+          }
+        ]
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    }
+  ],
+  "findings": [
+    {
+      "code": "INV_ARITHMETIC",
+      "severity": "HIGH",
+      "message": "Invoice line 3 (Canned Tuna in Oil): qty x unit price != amount",
+      "documents": [
+        "invoice"
+      ],
+      "expected": 2500.0,
+      "actual": 2600.0,
+      "suggestion": "Ask the seller to reissue the invoice with correct line amount."
+    },
+    {
+      "code": "INV_TOTAL",
+      "severity": "HIGH",
+      "message": "Invoice total does not equal the sum of its line amounts",
+      "documents": [
+        "invoice"
+      ],
+      "expected": 14700.0,
+      "actual": 14600.0,
+      "suggestion": "Ask the seller to correct the invoice total."
+    },
+    {
+      "code": "QTY_MISMATCH",
+      "severity": "HIGH",
+      "message": "Quantity differs for 'Frozen Shrimp 16/20'",
+      "documents": [
+        "invoice",
+        "packing_list"
+      ],
+      "expected": 1000.0,
+      "actual": 900.0,
+      "suggestion": "Confirm actual shipped quantity; short/over shipment affects payment."
+    },
+    {
+      "code": "GW_MISMATCH",
+      "severity": "HIGH",
+      "message": "Gross weight differs between packing list and B/L (7.4%)",
+      "documents": [
+        "packing_list",
+        "bill_of_lading"
+      ],
+      "expected": 2150.0,
+      "actual": 2310.0,
+      "suggestion": "Request a weighbridge / VGM certificate to confirm the true weight."
+    },
+    {
+      "code": "PARTY_SHIPPER",
+      "severity": "LOW",
+      "message": "Seller vs shipper: names differ (similarity 95%)",
+      "documents": [
+        "invoice",
+        "bill_of_lading"
+      ],
+      "expected": "Siam Seafood Export Co., Ltd.",
+      "actual": "Siam Sea Food Exports Ltd.",
+      "suggestion": "Likely a spelling variation; confirm and amend the B/L if the L/C requires exact match."
+    }
+  ],
+  "decision": "HOLD",
+  "summary": "This shipment is currently on HOLD due to multiple high-severity discrepancies, including arithmetic errors and an incorrect total on the invoice, a quantity mismatch for 'Frozen Shrimp 16/20' between the invoice and packing list, and a 7.4% gross weight difference between the packing list and bill of lading. Additionally, a low-severity discrepancy was noted regarding a minor spelling variation between the seller's name on the invoice and the shipper's name on the bill of lading.",
+  "trace": [
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "bill_of_lading.pdf: 324 chars, 0 table(s)"
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "commercial_invoice.pdf: 409 chars, 1 table(s)"
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "packing_list.pdf: 360 chars, 1 table(s)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "bill_of_lading.pdf -> bill_of_lading (rules)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "commercial_invoice.pdf -> invoice (rules)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "packing_list.pdf -> packing_list (rules)"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "bill_of_lading.pdf: 10 fields, missing=none"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "commercial_invoice.pdf: 8 fields, missing=none"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "packing_list.pdf: 7 fields, missing=none"
+    },
+    {
+      "agent": "ValidatorAgent",
+      "action": "validate",
+      "detail": "5 finding(s): GW_MISMATCH, INV_ARITHMETIC, INV_TOTAL, PARTY_SHIPPER, QTY_MISMATCH"
+    },
+    {
+      "agent": "ReporterAgent",
+      "action": "decide",
+      "detail": "HOLD"
+    },
+    {
+      "agent": "InvestigatorAgent",
+      "action": "investigate",
+      "detail": "rules (LLM failed: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in de): 8 tool call(s) -> list_findings > recheck_invoice_line > recheck_invoice_line > recheck_invoice_line > compare_items > compare_quantities > compare_parties > submit_report"
+    },
+    {
+      "agent": "ReporterAgent",
+      "action": "report",
+      "detail": "summary written"
+    }
+  ],
+  "investigation": {
+    "mode": "rules (LLM failed: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in de)",
+    "steps": [
+      {
+        "type": "tool",
+        "tool": "list_findings",
+        "args": {},
+        "result": "[{\"code\": \"INV_ARITHMETIC\", \"severity\": \"HIGH\", \"message\": \"Invoice line 3 (Canned Tuna in Oil): qty x unit price != amount\", \"documents\": [\"invoice\"], \"expected\": 2500.0, \"actual\": 2600.0, \"suggestion\": \"Ask the seller to reissue the invoice with correct line amount.\", \"index\": 0}, {\"code\": \"INV_TOTAL\", \"severity\": \"HIGH\", \"message\": \"Invoice total does not equal the sum of its line amounts\", \"documents\": [\"invoice\"], \"expected\": 14700.0, \"actual\": 14600.0, \"suggestion\": \"Ask the seller to correct the invoice total.\", \"index\": 1}, {\"code\": \"QTY_MISMATCH\", \"severity\": \"HIGH\", \"message\": \"Quant ..."
+      },
+      {
+        "type": "tool",
+        "tool": "recheck_invoice_line",
+        "args": {
+          "line_no": 1
+        },
+        "result": "{\"line\": 1, \"description\": \"Frozen Shrimp 16/20\", \"hs_code\": \"0306.17\", \"qty\": 1000.0, \"unit_price\": 8.5, \"amount\": 8500.0, \"computed_amount\": 8500.0, \"difference\": 0.0, \"consistent\": true, \"invoice_total_shown\": 14600.0, \"sum_of_shown_line_amounts\": 14700.0, \"sum_of_computed_line_amounts\": 14600.0}"
+      },
+      {
+        "type": "tool",
+        "tool": "recheck_invoice_line",
+        "args": {
+          "line_no": 2
+        },
+        "result": "{\"line\": 2, \"description\": \"Frozen Squid Rings\", \"hs_code\": \"0307.43\", \"qty\": 600.0, \"unit_price\": 6.0, \"amount\": 3600.0, \"computed_amount\": 3600.0, \"difference\": 0.0, \"consistent\": true, \"invoice_total_shown\": 14600.0, \"sum_of_shown_line_amounts\": 14700.0, \"sum_of_computed_line_amounts\": 14600.0}"
+      },
+      {
+        "type": "tool",
+        "tool": "recheck_invoice_line",
+        "args": {
+          "line_no": 3
+        },
+        "result": "{\"line\": 3, \"description\": \"Canned Tuna in Oil\", \"hs_code\": \"1604.14\", \"qty\": 2000.0, \"unit_price\": 1.25, \"amount\": 2600.0, \"computed_amount\": 2500.0, \"difference\": 100.0, \"consistent\": false, \"invoice_total_shown\": 14600.0, \"sum_of_shown_line_amounts\": 14700.0, \"sum_of_computed_line_amounts\": 14600.0}"
+      },
+      {
+        "type": "tool",
+        "tool": "compare_items",
+        "args": {
+          "description": "Frozen Shrimp 16/20"
+        },
+        "result": "{\"query\": \"Frozen Shrimp 16/20\", \"invoice_item\": {\"description\": \"Frozen Shrimp 16/20\", \"hs_code\": \"0306.17\", \"qty\": 1000.0, \"unit_price\": 8.5, \"amount\": 8500.0}, \"packing_list_item\": {\"description\": \"Frozen Shrimp 16/20\", \"qty\": 900.0, \"packages\": 100.0, \"net_kg\": 1000.0, \"gross_kg\": 1090.0}, \"qty_difference\": -100.0, \"value_at_stake\": 850.0}"
+      },
+      {
+        "type": "tool",
+        "tool": "compare_quantities",
+        "args": {},
+        "result": "{\"packing_list\": {\"total_packages\": 200.0, \"gross_weight_kg\": 2150.0, \"net_weight_kg\": 1960.0, \"sum_item_packages\": 200.0, \"sum_item_gross_kg\": 2150.0, \"sum_item_net_kg\": 1960.0}, \"bill_of_lading\": {\"packages\": 200.0, \"gross_weight_kg\": 2310.0}, \"gross_weight_diff_kg\": 160.0, \"gross_weight_diff_pct\": 7.44}"
+      },
+      {
+        "type": "tool",
+        "tool": "compare_parties",
+        "args": {},
+        "result": "{\"seller_vs_shipper\": {\"invoice\": \"Siam Seafood Export Co., Ltd.\", \"bill_of_lading\": \"Siam Sea Food Exports Ltd.\", \"similarity\": 0.95}, \"buyer_vs_consignee\": {\"invoice\": \"Pacific Fresh Foods Inc.\", \"bill_of_lading\": \"Pacific Fresh Foods Inc.\", \"similarity\": 1.0}}"
+      },
+      {
+        "type": "tool",
+        "tool": "submit_report",
+        "args": {
+          "summary": "Decision HOLD: 5 issue(s), 4 high severity. Documents must be corrected before release."
+        },
+        "result": "{\"status\": \"report received\"}"
+      }
+    ],
+    "summary": "Decision HOLD: 5 issue(s), 4 high severity. Documents must be corrected before release.",
+    "root_causes": [
+      "Invoice line 3: amount 2600.0 but qty x price = 2500.0.",
+      "Invoice total 14600.0 does not match the sum of line amounts 14700.0.",
+      "'Frozen Shrimp 16/20': invoice qty 1000.0 vs packing list 900.0 (value at stake 850.00).",
+      "Gross weight differs by 160.0 kg (7.44%).",
+      "Name spelled differently: 'Siam Seafood Export Co., Ltd.' vs 'Siam Sea Food Exports Ltd.'."
+    ],
+    "actions": [
+      "Seller: reissue the commercial invoice with corrected amounts.",
+      "Shipper: confirm the quantity actually loaded; seller to amend invoice or packing list accordingly.",
+      "Shipper: provide the VGM / weighbridge certificate.",
+      "Forwarder: request a B/L amendment if the L/C needs an exact name match."
+    ],
+    "email_to_shipper": "Subject: Document corrections required for your shipment\n\nDear Shipper,\n\nDuring our document check we found the following items that need your confirmation or correction:\n\n1. Correct invoice line 3 amount to 2,500.00.\n2. Reissue the invoice with a corrected total.\n3. Confirm the shipped quantity of Frozen Shrimp 16/20.\n4. Confirm the verified gross mass and align the packing list and B/L.\n5. Make the party name on the B/L read 'Siam Seafood Export Co., Ltd.'.\n\nPlease send the corrected documents at your earliest convenience so we can proceed with customs clearance.\n\nBest regards,\nTrade Documentation Team",
+    "escalate": true
+  },
+  "path": [
+    "ingest",
+    "classify",
+    "extract",
+    "validate",
+    "decide",
+    "investigate",
+    "report"
+  ],
+  "engine": "langgraph",
+  "llm": "gemini:gemini-3.5-flash-lite"
+}

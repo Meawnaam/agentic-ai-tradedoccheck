@@ -1,0 +1,329 @@
+[
+  {
+    "system": "rules",
+    "repeats": 3,
+    "cases": [
+      {
+        "case": "case_01_clean",
+        "truth": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "decision": "AUTO_PASS",
+        "expected_decision": "AUTO_PASS",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_02_discrepancies",
+        "truth": [
+          "GW_MISMATCH",
+          "INV_ARITHMETIC",
+          "INV_TOTAL",
+          "PARTY_SHIPPER",
+          "QTY_MISMATCH"
+        ],
+        "found": [
+          "GW_MISMATCH",
+          "INV_ARITHMETIC",
+          "INV_TOTAL",
+          "PARTY_SHIPPER",
+          "QTY_MISMATCH"
+        ],
+        "missed": [],
+        "extra": [],
+        "decision": "HOLD",
+        "expected_decision": "HOLD",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_03_missing_bl",
+        "truth": [
+          "HS_INVALID",
+          "INVREF_MISMATCH",
+          "MISSING_DOC"
+        ],
+        "found": [
+          "HS_INVALID",
+          "INVREF_MISMATCH",
+          "MISSING_DOC"
+        ],
+        "missed": [],
+        "extra": [],
+        "decision": "HOLD",
+        "expected_decision": "HOLD",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_04_dates_and_parties",
+        "truth": [
+          "DATE_ORDER",
+          "NW_GT_GW",
+          "PARTY_CONSIGNEE",
+          "PKG_MISMATCH"
+        ],
+        "found": [
+          "DATE_ORDER",
+          "NW_GT_GW",
+          "PARTY_CONSIGNEE",
+          "PKG_MISMATCH"
+        ],
+        "missed": [],
+        "extra": [],
+        "decision": "HOLD",
+        "expected_decision": "HOLD",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_05_unusual_labels",
+        "truth": [],
+        "found": [
+          "MISSING_FIELD"
+        ],
+        "missed": [],
+        "extra": [
+          "MISSING_FIELD"
+        ],
+        "decision": "REVIEW",
+        "expected_decision": "AUTO_PASS",
+        "decision_ok": false,
+        "stable": true
+      }
+    ],
+    "llm_errors": [],
+    "tp": 12,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.9230769230769231,
+    "recall": 1.0,
+    "f1": 0.9600000000000001,
+    "decision_accuracy": 0.8,
+    "n_scored": 5,
+    "stable_cases": 5,
+    "n_cases": 5,
+    "latency_mean_s": 0.0531001866562292,
+    "latency_max_s": 0.09783950005657971,
+    "llm_calls_per_run": 0.0,
+    "tokens_in_per_run": 0.0,
+    "tokens_out_per_run": 0.0
+  },
+  {
+    "system": "full",
+    "repeats": 3,
+    "cases": [
+      {
+        "case": "case_01_clean",
+        "truth": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "decision": "AUTO_PASS",
+        "expected_decision": "AUTO_PASS",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_02_discrepancies",
+        "truth": [
+          "GW_MISMATCH",
+          "INV_ARITHMETIC",
+          "INV_TOTAL",
+          "PARTY_SHIPPER",
+          "QTY_MISMATCH"
+        ],
+        "found": [
+          "GW_MISMATCH",
+          "INV_ARITHMETIC",
+          "INV_TOTAL",
+          "PARTY_SHIPPER",
+          "QTY_MISMATCH"
+        ],
+        "missed": [],
+        "extra": [],
+        "decision": "HOLD",
+        "expected_decision": "HOLD",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_03_missing_bl",
+        "truth": [
+          "HS_INVALID",
+          "INVREF_MISMATCH",
+          "MISSING_DOC"
+        ],
+        "found": [
+          "HS_INVALID",
+          "INVREF_MISMATCH",
+          "MISSING_DOC"
+        ],
+        "missed": [],
+        "extra": [],
+        "decision": "HOLD",
+        "expected_decision": "HOLD",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_04_dates_and_parties",
+        "truth": [
+          "DATE_ORDER",
+          "NW_GT_GW",
+          "PARTY_CONSIGNEE",
+          "PKG_MISMATCH"
+        ],
+        "found": [
+          "DATE_ORDER",
+          "NW_GT_GW",
+          "PARTY_CONSIGNEE",
+          "PKG_MISMATCH"
+        ],
+        "missed": [],
+        "extra": [],
+        "decision": "HOLD",
+        "expected_decision": "HOLD",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_05_unusual_labels",
+        "truth": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "decision": "AUTO_PASS",
+        "expected_decision": "AUTO_PASS",
+        "decision_ok": true,
+        "stable": true
+      }
+    ],
+    "llm_errors": [],
+    "tp": 12,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "decision_accuracy": 1.0,
+    "n_scored": 5,
+    "stable_cases": 5,
+    "n_cases": 5,
+    "latency_mean_s": 6.619155099987983,
+    "latency_max_s": 27.740122899995185,
+    "llm_calls_per_run": 4.133333333333334,
+    "tokens_in_per_run": 6947.066666666667,
+    "tokens_out_per_run": 395.06666666666666
+  },
+  {
+    "system": "llm_only",
+    "repeats": 3,
+    "cases": [
+      {
+        "case": "case_01_clean",
+        "truth": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "decision": "AUTO_PASS",
+        "expected_decision": "AUTO_PASS",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_02_discrepancies",
+        "truth": [
+          "GW_MISMATCH",
+          "INV_ARITHMETIC",
+          "INV_TOTAL",
+          "PARTY_SHIPPER",
+          "QTY_MISMATCH"
+        ],
+        "found": [
+          "GW_MISMATCH",
+          "INV_ARITHMETIC",
+          "INV_TOTAL",
+          "QTY_MISMATCH"
+        ],
+        "missed": [
+          "PARTY_SHIPPER"
+        ],
+        "extra": [],
+        "decision": "HOLD",
+        "expected_decision": "HOLD",
+        "decision_ok": true,
+        "stable": false
+      },
+      {
+        "case": "case_03_missing_bl",
+        "truth": [
+          "HS_INVALID",
+          "INVREF_MISMATCH",
+          "MISSING_DOC"
+        ],
+        "found": [
+          "HS_INVALID",
+          "INVREF_MISMATCH"
+        ],
+        "missed": [
+          "MISSING_DOC"
+        ],
+        "extra": [],
+        "decision": "REVIEW",
+        "expected_decision": "HOLD",
+        "decision_ok": false,
+        "stable": false
+      },
+      {
+        "case": "case_04_dates_and_parties",
+        "truth": [
+          "DATE_ORDER",
+          "NW_GT_GW",
+          "PARTY_CONSIGNEE",
+          "PKG_MISMATCH"
+        ],
+        "found": [
+          "DATE_ORDER",
+          "NW_GT_GW",
+          "PARTY_CONSIGNEE",
+          "PKG_MISMATCH"
+        ],
+        "missed": [],
+        "extra": [],
+        "decision": "HOLD",
+        "expected_decision": "HOLD",
+        "decision_ok": true,
+        "stable": true
+      },
+      {
+        "case": "case_05_unusual_labels",
+        "truth": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "decision": "AUTO_PASS",
+        "expected_decision": "AUTO_PASS",
+        "decision_ok": true,
+        "stable": true
+      }
+    ],
+    "llm_errors": [],
+    "tp": 10,
+    "fp": 0,
+    "fn": 2,
+    "precision": 1.0,
+    "recall": 0.8333333333333334,
+    "f1": 0.9090909090909091,
+    "decision_accuracy": 0.8,
+    "n_scored": 5,
+    "stable_cases": 3,
+    "n_cases": 5,
+    "latency_mean_s": 2.289053733336429,
+    "latency_max_s": 9.137163800070994,
+    "llm_calls_per_run": 1.0,
+    "tokens_in_per_run": 842.8,
+    "tokens_out_per_run": 138.66666666666666
+  }
+]

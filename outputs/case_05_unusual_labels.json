@@ -1,0 +1,185 @@
+{
+  "case_id": "case_05_unusual_labels",
+  "documents": [
+    {
+      "doc_type": "bill_of_lading",
+      "source": "bill_of_lading.pdf",
+      "fields": {
+        "bl_no": "BKKA260417",
+        "shipper": "Siam Seafood Export Co., Ltd.",
+        "consignee": "Pacific Fresh Foods Inc.",
+        "vessel": "MV Andaman Star V.214",
+        "port_loading": "Laem Chabang, Thailand",
+        "port_discharge": "Los Angeles, USA",
+        "container_no": "TGHU1234567",
+        "packages": 200.0,
+        "gross_weight_kg": 2150.0,
+        "on_board_date": "2026-10-15"
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    },
+    {
+      "doc_type": "invoice",
+      "source": "commercial_invoice.pdf",
+      "fields": {
+        "date": "2026-10-12",
+        "seller": "Siam Seafood Export Co., Ltd.",
+        "incoterm": "FOB Laem Chabang",
+        "currency": "USD",
+        "total_amount": 14600.0,
+        "items": [
+          {
+            "description": "Frozen Shrimp 16/20",
+            "hs_code": "0306.17",
+            "qty": 1000.0,
+            "unit_price": 8.5,
+            "amount": 8500.0
+          },
+          {
+            "description": "Frozen Squid Rings",
+            "hs_code": "0307.43",
+            "qty": 600.0,
+            "unit_price": 6.0,
+            "amount": 3600.0
+          },
+          {
+            "description": "Canned Tuna in Oil",
+            "hs_code": "1604.14",
+            "qty": 2000.0,
+            "unit_price": 1.25,
+            "amount": 2500.0
+          }
+        ],
+        "invoice_no": "INV-2026-0417",
+        "buyer": "Pacific Fresh Foods Inc."
+      },
+      "missing": [],
+      "extraction_method": "rules+llm"
+    },
+    {
+      "doc_type": "packing_list",
+      "source": "packing_list.pdf",
+      "fields": {
+        "pl_no": "PL-2026-0417",
+        "date": "2026-10-13",
+        "invoice_ref": "INV-2026-0417",
+        "total_packages": 200.0,
+        "gross_weight_kg": 2150.0,
+        "net_weight_kg": 1960.0,
+        "items": [
+          {
+            "description": "Frozen Shrimp 16/20",
+            "qty": 1000.0,
+            "packages": 100.0,
+            "net_kg": 1000.0,
+            "gross_kg": 1090.0
+          },
+          {
+            "description": "Frozen Squid Rings",
+            "qty": 600.0,
+            "packages": 60.0,
+            "net_kg": 600.0,
+            "gross_kg": 650.0
+          },
+          {
+            "description": "Canned Tuna in Oil",
+            "qty": 2000.0,
+            "packages": 40.0,
+            "net_kg": 360.0,
+            "gross_kg": 410.0
+          }
+        ]
+      },
+      "missing": [],
+      "extraction_method": "rules"
+    }
+  ],
+  "findings": [],
+  "decision": "AUTO_PASS",
+  "summary": "All cross-document checks passed. No manual review needed.",
+  "trace": [
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "bill_of_lading.pdf: 327 chars, 0 table(s)"
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "commercial_invoice.pdf: 414 chars, 1 table(s)"
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "read",
+      "detail": "packing_list.pdf: 362 chars, 1 table(s)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "bill_of_lading.pdf -> bill_of_lading (rules)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "commercial_invoice.pdf -> invoice (rules)"
+    },
+    {
+      "agent": "ClassifierAgent",
+      "action": "classify",
+      "detail": "packing_list.pdf -> packing_list (rules)"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "bill_of_lading.pdf: 10 fields, missing=none"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "commercial_invoice.pdf: 6 fields, missing=['invoice_no', 'buyer']"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "extract",
+      "detail": "packing_list.pdf: 7 fields, missing=none"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "llm_repair",
+      "detail": "invoice: asking LLM for ['invoice_no', 'buyer']"
+    },
+    {
+      "agent": "ExtractorAgent",
+      "action": "llm_repaired",
+      "detail": "invoice: recovered ['buyer', 'invoice_no']; still missing none"
+    },
+    {
+      "agent": "ValidatorAgent",
+      "action": "validate",
+      "detail": "0 finding(s): "
+    },
+    {
+      "agent": "ReporterAgent",
+      "action": "decide",
+      "detail": "AUTO_PASS"
+    },
+    {
+      "agent": "ReporterAgent",
+      "action": "report",
+      "detail": "summary written"
+    }
+  ],
+  "investigation": null,
+  "path": [
+    "ingest",
+    "classify",
+    "extract",
+    "llm_repair",
+    "validate",
+    "decide",
+    "report"
+  ],
+  "engine": "langgraph",
+  "llm": "gemini:gemini-3.5-flash-lite"
+}

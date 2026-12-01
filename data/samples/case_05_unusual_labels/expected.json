@@ -1,0 +1,7 @@
+{
+  "expected_codes": [
+    "MISSING_FIELD"
+  ],
+  "expected_decision": "AUTO_PASS",
+  "true_codes": []
+}
