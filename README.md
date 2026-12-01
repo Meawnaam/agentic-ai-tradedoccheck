@@ -16,6 +16,40 @@ Before a shipment can be cleared, a trade-documentation officer opens the **Comm
 - **Error-prone:** a one-digit slip in weight or quantity is easy to miss.
 - **Expensive when missed:** customs holds, demurrage, letter-of-credit discrepancies, rejected payments.
 
+## Evaluation (accuracy, stability, latency, cost)
+
+```bash
+python scripts/evaluate.py                           # rules-only, no key needed
+python scripts/evaluate.py --llm gemini --repeats 3 --pause 10   # adds the full pipeline and an LLM-only baseline (free tier; --pause avoids 429)
+python scripts/evaluate.py --llm gemini --repeats 3 --price-in <USD per 1M in> --price-out <USD per 1M out>   # also estimates paid-tier cost
+```
+
+It scores each system against the ground truth in `data/samples/*/expected.json`
+(`true_codes` / `expected_codes` and `expected_decision`) and writes `outputs/eval/results.md`.
+
+Measured on the 5 synthetic cases, 3 runs each (Gemini `gemini-3.5-flash-lite`, free tier):
+
+| System | Precision | Recall | Decision acc. | Stable cases | s / shipment | LLM calls | Tokens in / out |
+|---|---|---|---|---|---|---|---|
+| rules only | 0.92 | 1.00 | 80% | 5/5 | 0.05 | 0 | 0 / 0 |
+| one LLM prompt (`llm_only`) | 1.00 | 0.83 | 80% | 3/5 | 2.3 | 1.0 | 843 / 139 |
+| TradeDocCheck (`full`) | 1.00 | 1.00 | 100% | 5/5 | 6.6 | 4.1 | 6,947 / 395 |
+
+The single prompt is cheaper and faster, but on repeated runs it sometimes missed the missing bill of lading
+(case 03) and the shipper spelling variant (case 02), so its decision changed between runs. Only 5 synthetic
+cases: read this as a demonstration, not a general benchmark. Latency includes network time and any retries
+after HTTP 429. Scoring checks finding codes and decisions, not the wording of the LLM's explanations.
+
+| System | What it is |
+|---|---|
+| `rules` | the pipeline with no LLM |
+| `full` | the LangGraph pipeline with the LLM (the proposed system) |
+| `llm_only` | one LLM call that reads all three documents and lists discrepancies (the simpler alternative) |
+
+Reported: precision, recall, F1 (per finding code), decision accuracy, stable cases over repeated
+runs, mean latency per shipment, LLM calls and tokens per shipment, and cost per shipment when
+you pass prices. Prices are not built in; copy them from your provider's pricing page.
+
 ## 2. The solution
 
 TradeDocCheck reads the PDF set for a shipment and runs a **LangGraph** workflow of cooperating agents.
@@ -61,18 +95,20 @@ package count, gross weight (0.5% tolerance; > 2% = HIGH), and on-board date vs 
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env            # Windows: copy .env.example .env   -- then put your Gemini key in it
+cp .env.example .env            # Windows: copy .env.example .env   -- then put your Gemini key in it (free key: https://aistudio.google.com/apikey)
 streamlit run app.py            # web UI (recommended for the demo)
 python -m tradedoccheck data/samples --all              # CLI, rule-based
 python -m tradedoccheck data/samples --all --llm gemini --lang Thai
-pytest                          # 19 tests, no network or API key needed
+pytest                          # 32 tests, no network or API key needed
 ```
 
 On **Windows cmd** use `python` (not `python3`). If Thai text looks garbled, run `chcp 65001` first.
 Set variables with `set GEMINI_API_KEY=...` (PowerShell: `$env:GEMINI_API_KEY="..."`), or just use `.env`.
 
-LLM options (`TRADEDOC_LLM` or the UI sidebar): `gemini` (default model `gemini-3.8-flash`),
-`anthropic`, `ollama` (local), `none`. The UI reads `.env` automatically.
+LLM options (`TRADEDOC_LLM` or the UI sidebar): `gemini` (free tier, used for the reported results),
+`anthropic`, `ollama` (local; needs a model that supports tool calling and a reasonably fast machine), `none`. The UI reads `.env` automatically. With Ollama the app calls the model with
+temperature 0 and an 8192-token context (`OLLAMA_NUM_CTX`) so runs are repeatable and long documents
+are not cut off.
 
 ## 4. Sample data
 
@@ -100,13 +136,13 @@ tradedoccheck/
   pipeline.py               Pipeline.process_case() / stream_case(), saving reports
   agents/                   classifier, extractor, validator, investigator, reporter
   tools.py                  tools available to the InvestigatorAgent (+ JSON schemas)
-  llm.py                    Gemini / Claude / Ollama back-ends (text + tool calling, REST)
+  llm.py                    Ollama / Gemini / Claude back-ends (text + tool calling, REST)
   review.py                 human-in-the-loop decision log
   config.py                 .env loader, default models
   _minigraph.py             fallback engine used only if langgraph is not installed
 scripts/generate_samples.py synthetic PDF generator
 data/samples/               5 sample shipments + expected.json
-tests/                      19 pytest tests (scripted fake LLM, mocked HTTP)
+tests/                      32 pytest tests (scripted fake LLM, mocked HTTP)
 docs/                       architecture.md, video_script.md
 ```
 
@@ -114,7 +150,7 @@ docs/                       architecture.md, video_script.md
 
 - Digital (text-based) PDFs only. Scanned documents need OCR (Tesseract or a vision LLM) before extraction.
 - The HS-code reference table is a small demo subset; production would query the national customs tariff.
-- The live Gemini/Claude calls are covered only by mocked tests; quality depends on the model.
+- The live Ollama/Gemini/Claude calls are covered only by mocked tests; quality depends on the model.
 - Future work: OCR, more document types (Certificate of Origin, customs declaration), checking against
   L/C terms, and using officer feedback from `reviews.jsonl` to improve extraction rules.
 
