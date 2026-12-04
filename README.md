@@ -1,4 +1,9 @@
 # TradeDocCheck: Agentic Document Intelligence for Import/Export Documents
+Members
+Chanakarn Somchaipeng 68199160260
+Narawit Tharapoompipat 68199160275
+Narueporn Pengsri 68199160276
+Sakdhithad Chanfeungfu 68199160301
 
 Agentic AI course project: *Document Intelligence Solution*.
 
